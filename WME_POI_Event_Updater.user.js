@@ -2,7 +2,7 @@
 // @name         WME POI Event Updater
 // @name:fr      WME POI Event Updater
 // @namespace    http://tampermonkey.net/
-// @version      0.57.01
+// @version      0.58.00
 // @description  Bulk-update WME POI names and descriptions per event via Excel file
 // @description:fr Mise à jour en masse des POI WME par événement via un fichier Excel
 // @author       DrSlump34
@@ -172,6 +172,11 @@
                 loadingPois:(n,total)=>`Chargement des lieux… ${n} / ${total}`,
                 applying:(n,total)=>`Application… ${n} / ${total}`,
                 cancelBtn:'Annuler',
+                remTitle:'Vous restez responsable de vos éditions',
+                remBody:'<p>WME POI Event Updater <b>propose</b> : il n’enregistre jamais rien lui‑même.</p><p>Appliquer pose les valeurs de votre classeur (nom, description, champs) sur les lieux cochés : elles arrivent dans WME comme des modifications en attente. Relisez-les sur la carte, puis enregistrez-les ou annulez-les dans WME.</p><p>Ce que vous enregistrez est votre édition, comme si vous l’aviez faite à la main.</p>',
+                remNote:'Ce rappel s’affiche une fois par navigateur ; il se revoit depuis l’onglet du script.',
+                remOk:'J’ai compris',
+                remLink:'Revoir le rappel de responsabilité',
                 quotaReste:(n,max)=>`Quota : ${n} / ${max} lieux restants sur l’heure glissante`,
                 quotaPlein:(h)=>`Quota atteint : reprise à ${h}`,
                 quotaTitre:(max)=>`Au plus ${max} lieux modifiés par heure glissante et par éditeur (doctrine France des scripts), sans réglage pour le relever. Un lieu compte dès qu’il est posé, et encore s’il est annulé ensuite : le compte n’est jamais rendu. Il vit dans ce navigateur.`,
@@ -317,6 +322,11 @@
                 loadingPois:(n,total)=>`Loading places… ${n} / ${total}`,
                 applying:(n,total)=>`Applying… ${n} / ${total}`,
                 cancelBtn:'Cancel',
+                remTitle:'You remain responsible for your edits',
+                remBody:'<p>WME POI Event Updater <b>proposes</b>: it never saves anything by itself.</p><p>Apply writes the values of your workbook (name, description, fields) on the ticked places: they reach WME as pending edits. Check them on the map, then save them or undo them in WME.</p><p>What you save is your edit, just as if you had made it by hand.</p>',
+                remNote:'This reminder is shown once per browser; you can see it again from the script tab.',
+                remOk:'I understand',
+                remLink:'See the responsibility reminder again',
                 quotaReste:(n,max)=>`Quota: ${n} / ${max} places left in the rolling hour`,
                 quotaPlein:(h)=>`Quota reached: resumes at ${h}`,
                 quotaTitre:(max)=>`At most ${max} places changed per rolling hour and per editor (France scripts doctrine); no setting raises it. A place counts as soon as it is written, even if undone afterwards: the count is never given back. It lives in this browser.`,
@@ -462,6 +472,11 @@
                 loadingPois:(n,total)=>`Orte werden geladen… ${n} / ${total}`,
                 applying:(n,total)=>`Wird angewendet… ${n} / ${total}`,
                 cancelBtn:'Abbrechen',
+                remTitle:'Sie bleiben für Ihre Bearbeitungen verantwortlich',
+                remBody:'<p>WME POI Event Updater <b>schlägt vor</b>: es speichert nie selbst etwas.</p><p>Anwenden setzt die Werte Ihrer Arbeitsmappe (Name, Beschreibung, Felder) auf die angehakten Orte: Sie kommen in WME als ausstehende Änderungen an. Prüfen Sie sie auf der Karte, dann speichern Sie sie in WME oder machen Sie sie dort rückgängig.</p><p>Was Sie speichern, ist Ihre Bearbeitung, als hätten Sie sie von Hand gemacht.</p>',
+                remNote:'Dieser Hinweis erscheint einmal pro Browser; im Skript-Tab können Sie ihn erneut ansehen.',
+                remOk:'Verstanden',
+                remLink:'Hinweis zur Verantwortung erneut anzeigen',
                 quotaReste:(n,max)=>`Kontingent: ${n} / ${max} Orte übrig in der gleitenden Stunde`,
                 quotaPlein:(h)=>`Kontingent erreicht: weiter um ${h}`,
                 quotaTitre:(max)=>`Höchstens ${max} geänderte Orte pro gleitender Stunde und Editor (Skript-Doktrin Frankreich); keine Einstellung hebt das an. Ein Ort zählt, sobald er geschrieben ist, auch wenn er danach rückgängig gemacht wird: nichts wird zurückgegeben. Der Zähler liegt in diesem Browser.`,
@@ -607,6 +622,11 @@
                 loadingPois:(n,total)=>`Cargando lugares… ${n} / ${total}`,
                 applying:(n,total)=>`Aplicando… ${n} / ${total}`,
                 cancelBtn:'Cancelar',
+                remTitle:'Usted sigue siendo responsable de sus ediciones',
+                remBody:'<p>WME POI Event Updater <b>propone</b>: nunca guarda nada por sí mismo.</p><p>Aplicar escribe los valores de su libro (nombre, descripción, campos) en los lugares marcados: llegan a WME como ediciones pendientes. Revíselas en el mapa y luego guárdelas o deshágalas en WME.</p><p>Lo que usted guarda es su edición, como si la hubiera hecho a mano.</p>',
+                remNote:'Este aviso se muestra una vez por navegador; puede volver a verlo desde la pestaña del script.',
+                remOk:'Entendido',
+                remLink:'Volver a ver el aviso de responsabilidad',
                 quotaReste:(n,max)=>`Cuota: quedan ${n} / ${max} lugares en la hora móvil`,
                 quotaPlein:(h)=>`Cuota alcanzada: se reanuda a las ${h}`,
                 quotaTitre:(max)=>`Como máximo ${max} lugares modificados por hora móvil y por editor (doctrina de scripts de Francia); ningún ajuste lo eleva. Un lugar cuenta en cuanto se escribe, aunque se deshaga después: nunca se devuelve. El contador vive en este navegador.`,
@@ -752,6 +772,11 @@
                 loadingPois:(n,total)=>`Caricamento dei luoghi… ${n} / ${total}`,
                 applying:(n,total)=>`Applicazione… ${n} / ${total}`,
                 cancelBtn:'Annulla',
+                remTitle:'Resta responsabile delle sue modifiche',
+                remBody:'<p>WME POI Event Updater <b>propone</b>: non salva mai nulla da solo.</p><p>Applica scrive i valori della sua cartella di lavoro (nome, descrizione, campi) sui luoghi spuntati: arrivano in WME come modifiche in sospeso. Le controlli sulla mappa, poi le salvi o le annulli in WME.</p><p>Ciò che salva è una sua modifica, come se l’avesse fatta a mano.</p>',
+                remNote:'Questo promemoria compare una volta per browser; può rivederlo dalla scheda dello script.',
+                remOk:'Ho capito',
+                remLink:'Rivedere il promemoria sulla responsabilità',
                 quotaReste:(n,max)=>`Quota: ${n} / ${max} luoghi rimasti nell’ora mobile`,
                 quotaPlein:(h)=>`Quota raggiunta: si riprende alle ${h}`,
                 quotaTitre:(max)=>`Al massimo ${max} luoghi modificati per ora mobile e per editor (dottrina script Francia); nessuna impostazione lo alza. Un luogo conta appena scritto, anche se annullato dopo: non viene mai restituito. Il conteggio vive in questo browser.`,
@@ -897,6 +922,11 @@
                 loadingPois:(n,total)=>`Carregando locais… ${n} / ${total}`,
                 applying:(n,total)=>`Aplicando… ${n} / ${total}`,
                 cancelBtn:'Cancelar',
+                remTitle:'Você continua responsável pelas suas edições',
+                remBody:'<p>O WME POI Event Updater <b>propõe</b>: ele nunca salva nada sozinho.</p><p>Aplicar grava os valores da sua planilha (nome, descrição, campos) nos lugares marcados: eles chegam ao WME como edições pendentes. Confira no mapa e depois salve ou desfaça no WME.</p><p>O que você salva é a sua edição, como se a tivesse feito à mão.</p>',
+                remNote:'Este lembrete aparece uma vez por navegador; você pode revê-lo na aba do script.',
+                remOk:'Entendi',
+                remLink:'Rever o lembrete de responsabilidade',
                 quotaReste:(n,max)=>`Cota: restam ${n} / ${max} locais na hora móvel`,
                 quotaPlein:(h)=>`Cota atingida: retoma às ${h}`,
                 quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts da França); nenhuma configuração o aumenta. Um local conta assim que é gravado, mesmo se desfeito depois: nunca é devolvido. A contagem fica neste navegador.`,
@@ -1042,6 +1072,11 @@
                 loadingPois:(n,total)=>`A carregar locais… ${n} / ${total}`,
                 applying:(n,total)=>`A aplicar… ${n} / ${total}`,
                 cancelBtn:'Cancelar',
+                remTitle:'Continua responsável pelas suas edições',
+                remBody:'<p>O WME POI Event Updater <b>propõe</b>: nunca guarda nada sozinho.</p><p>Aplicar escreve os valores do seu livro (nome, descrição, campos) nos locais assinalados: chegam ao WME como edições pendentes. Verifique-as no mapa e depois guarde-as ou anule-as no WME.</p><p>O que guarda é a sua edição, como se a tivesse feito à mão.</p>',
+                remNote:'Este lembrete aparece uma vez por navegador; pode voltar a vê-lo no separador do script.',
+                remOk:'Compreendi',
+                remLink:'Rever o lembrete de responsabilidade',
                 quotaReste:(n,max)=>`Quota: restam ${n} / ${max} locais na hora móvel`,
                 quotaPlein:(h)=>`Quota atingida: retoma às ${h}`,
                 quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts de França); nenhuma definição o aumenta. Um local conta assim que é escrito, mesmo se anulado depois: nunca é devolvido. A contagem fica neste navegador.`,
@@ -1187,6 +1222,11 @@
                 loadingPois:(n,total)=>`טעינת מקומות… ${n} / ${total}`,
                 applying:(n,total)=>`מחיל… ${n} / ${total}`,
                 cancelBtn:'ביטול',
+                remTitle:'האחריות על העריכות נשארת שלכם',
+                remBody:'<p><bdi>WME POI Event Updater</bdi> <b>מציע</b>: הוא לעולם אינו שומר דבר בעצמו.</p><p>החלה כותבת את הערכים מחוברת העבודה שלכם (שם, תיאור, שדות) על המקומות המסומנים: הם מגיעים ל-WME כעריכות ממתינות. בדקו אותן על המפה, ואז שמרו אותן או בטלו אותן ב-WME.</p><p>מה שאתם שומרים הוא העריכה שלכם, כאילו עשיתם אותה ביד.</p>',
+                remNote:'תזכורת זו מוצגת פעם אחת בכל דפדפן; אפשר לראות אותה שוב מלשונית הסקריפט.',
+                remOk:'הבנתי',
+                remLink:'הצגה חוזרת של תזכורת האחריות',
                 quotaReste:(n,max)=>`מכסה: נותרו ${n} / ${max} מקומות בשעה המתגלגלת`,
                 quotaPlein:(h)=>`המכסה מוצתה: חידוש בשעה ${h}`,
                 quotaTitre:(max)=>`לכל היותר ${max} מקומות שהשתנו בשעה מתגלגלת ולכל עורך (מדיניות הסקריפטים של צרפת); אין הגדרה שמעלה אותו. מקום נספר ברגע שנכתב, גם אם בוטל אחר כך: הספירה לעולם אינה מוחזרת. הספירה נשמרת בדפדפן זה.`,
@@ -1769,6 +1809,26 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
 }
 .peu-sb-foot a { color: #1976d2; }
 .peu-sb-note { color: #566372; }
+/* Rappel de responsabilité : modale sur le body, au-dessus de la carte et de la fenêtre ; en-tête de la fenêtre. */
+#peu-rappel { position: fixed; inset: 0; z-index: 10070; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(38,50,56,.28); }
+#peu-rappel .peu-rp { width: 380px; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box; background: var(--peu-surface, #fff); border: 1px solid var(--peu-border, #dde3ea);
+    border-radius: 12px; box-shadow: var(--peu-shadow, 0 8px 32px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.12)); font-family: 'Rubik','Open Sans',sans-serif; font-size: 12px; line-height: 1.5; color: var(--peu-text, #2d3748); outline: none; }
+#peu-rappel .peu-rp-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px 7px 12px;
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%); color: #fff; }
+#peu-rappel .peu-rp-titre { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+/* Pastille blanche : l'épingle ambre se lit mal sur le bleu de l'en-tête. */
+#peu-rappel .peu-rp-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; flex: 0 0 auto; }
+#peu-rappel .peu-rp-tete :focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#peu-rappel .peu-rp-corps { padding: 10px 12px 2px; }
+#peu-rappel .peu-rp-corps p { margin: 0 0 7px; }
+#peu-rappel .peu-rp-note { font-size: 11px; color: var(--peu-text2, #566372); }
+#peu-rappel .peu-rp-boutons { display: flex; justify-content: flex-end; gap: 6px; padding: 0 12px 10px; }
+/* Bulle commune aux scripts de la collection (référence : WME Magic Wand) : croix 12 px, pilules 11 px d'interligne 1,6, survols pleins. */
+#peu-rappel .peu-btn-icon { font-size: 12px; }
+#peu-rappel .peu-btn { font-size: 11px; line-height: 1.6; }
+#peu-rappel .peu-btn:active:not(:disabled) { transform: none; }
+#peu-rappel .peu-btn-neutral:hover:not(:disabled) { filter: none; background: #cfd8e2; }
+#peu-rappel .peu-rp-boutons :focus-visible { outline: 2px solid var(--peu-blue, #2196f3); outline-offset: 1px; }
 .peu-hist-row {
     margin-bottom: 5px; padding: 5px 7px; background: var(--peu-bg, #f5f7f9);
     border-radius: 4px; border-inline-start: 3px solid var(--peu-blue, #2196f3);
@@ -4354,8 +4414,12 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         pied.innerHTML = '💬 <a href="' + URL_DISCUSS + '" target="_blank" rel="noopener">Discuss</a>'
             + ' &nbsp;·&nbsp; 🔗 <a href="' + URL_GF + '" target="_blank" rel="noopener">GreasyFork</a>'
             + ' &nbsp;·&nbsp; <a href="' + URL_GH + '" target="_blank" rel="noopener">GitHub</a>'
-            + '<br><span class="peu-sb-note"></span>';
+            + '<br><span class="peu-sb-note"></span>'
+            + '<br><a href="#" id="peu-rappel-revoir"></a>';
         pied.querySelector('.peu-sb-note').textContent = t('sbEcrit');
+        const revoir = pied.querySelector('#peu-rappel-revoir');
+        revoir.textContent = t('remLink');
+        revoir.addEventListener('click', (ev) => { ev.preventDefault(); revoirRappel(); });
         container.appendChild(pied);
 
         function renderHistory() {
@@ -5453,6 +5517,95 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         appliquerFiltres();
     }
 
+    // ==== banc:rappel ====
+    /* Rappel de responsabilité, montré avant la PREMIÈRE pose du script dans ce navigateur : le
+       script propose, l'éditeur relit puis enregistre ou annule dans WME, et répond de ce qu'il
+       enregistre. Accepté, il est retenu dans localStorage ; sans stockage, pour la page seulement
+       (il revient donc à chaque session). Fermé sans « J'ai compris » : la pose n'a pas lieu.
+       La seule fonction qui écrit (appliquerLignes) l'attend avant toute pose (tools/banc-rappel.mjs). */
+    const CLE_RAPPEL = 'peu.rappel.v1';
+    let rappelVu = false;
+    let rappelOuvert = false;
+    function rappelRetenu() {
+        if (rappelVu) return true;
+        try { return localStorage.getItem(CLE_RAPPEL) === '1'; } catch (e) { return false; }
+    }
+    function retenirRappel() {
+        rappelVu = true;
+        try { localStorage.setItem(CLE_RAPPEL, '1'); } catch (e) { /* retenu pour la page seulement */ }
+    }
+    // true : la pose peut avoir lieu. Une demande arrivée pendant que la bulle est ouverte est
+    // refusée : seul le geste qui l'a ouverte reprend après acceptation.
+    function rappelAccepte() {
+        if (rappelRetenu()) return Promise.resolve(true);
+        if (rappelOuvert) return Promise.resolve(false);
+        rappelOuvert = true;
+        return new Promise(fin => afficherRappel(ok => {
+            rappelOuvert = false;
+            if (ok) retenirRappel();
+            fin(!!ok);
+        }));
+    }
+    // Le lien de l'onglet : la même bulle, sans pose en attente.
+    function revoirRappel() {
+        if (rappelOuvert) return;
+        rappelOuvert = true;
+        afficherRappel(ok => { rappelOuvert = false; if (ok) retenirRappel(); });
+    }
+    // ==== /banc:rappel ====
+
+    /**
+     * LA BULLE DU RAPPEL (voir banc:rappel) : modale, sur le body, au-dessus de la carte et de la
+     * fenêtre. fin(true) : « J'ai compris » ; fin(false) : ✕, « Annuler », Échap ou clic hors de la
+     * bulle. Les touches ne vont pas plus loin que la bulle : ni raccourcis de WME, ni Entrée de
+     * la fenêtre.
+     */
+    function afficherRappel(fin) {
+        const ancien = document.getElementById('peu-rappel');
+        if (ancien) ancien.remove();
+        const avant = document.activeElement;
+        const fond = document.createElement('div');
+        fond.id = 'peu-rappel';
+        fond.dir = _peuLang === 'he' ? 'rtl' : 'ltr';
+        fond.innerHTML =
+            '<div class="peu-rp" role="dialog" aria-modal="true" aria-labelledby="peu-rp-t" aria-describedby="peu-rp-c" tabindex="-1">'
+            + '<div class="peu-rp-tete"><span class="peu-rp-titre" id="peu-rp-t"><span class="peu-rp-ico"><img src="' + ICONE + '" alt="" width="16" height="16"></span>' + esc(t('remTitle')) + '</span>'
+            + '<button type="button" class="peu-btn-icon" data-peu-rp="non" title="' + esc(t('cancelBtn')) + '" aria-label="' + esc(t('cancelBtn')) + '">&#x2715;</button></div>'
+            + '<div class="peu-rp-corps" id="peu-rp-c">' + t('remBody') + '<p class="peu-rp-note">' + esc(t('remNote')) + '</p></div>'
+            + '<div class="peu-rp-boutons"><button type="button" class="peu-btn peu-btn-neutral" data-peu-rp="non">' + esc(t('cancelBtn')) + '</button>'
+            + '<button type="button" class="peu-btn peu-btn-primary" data-peu-rp="oui">' + esc(t('remOk')) + '</button></div></div>';
+        let fini = false;
+        const fermer = (ok) => {
+            if (fini) return;
+            fini = true;
+            fond.remove();
+            try { if (avant && avant.focus && document.contains(avant)) avant.focus(); } catch (e) { /* le focus reste où il est */ }
+            fin(ok);
+        };
+        fond.addEventListener('click', (ev) => {
+            const b = ev.target.closest('[data-peu-rp]');
+            if (b) fermer(b.getAttribute('data-peu-rp') === 'oui');
+        });
+        // Un clic posé hors de la bulle (appui ET relâché sur le fond) la ferme sans accepter.
+        let appuiFond = false;
+        fond.addEventListener('pointerdown', (ev) => { appuiFond = ev.target === fond; });
+        fond.addEventListener('pointerup', (ev) => { if (appuiFond && ev.target === fond) fermer(false); appuiFond = false; });
+        fond.addEventListener('keydown', (ev) => {
+            ev.stopPropagation();
+            if (ev.key === 'Escape') { ev.preventDefault(); fermer(false); return; }
+            if (ev.key !== 'Tab') return;
+            const btns = [...fond.querySelectorAll('button')];
+            const i = btns.indexOf(document.activeElement);
+            const j = ev.shiftKey ? (i <= 0 ? btns.length - 1 : i - 1) : (i < 0 || i === btns.length - 1 ? 0 : i + 1);
+            ev.preventDefault();
+            btns[j].focus();
+        });
+        document.body.appendChild(fond);
+        // La bulle elle-même prend le focus : le lecteur d'écran lit titre et texte, et une Entrée
+        // tapée dans la foulée n'accepte rien.
+        fond.querySelector('.peu-rp').focus();
+    }
+
     /**
      * APPLIQUE LES LIGNES COCHEES.
      *
@@ -5466,6 +5619,10 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         const apercu = _apercu;
         const coches = lignesCochees();
         if (!coches.length) return;
+        /* Le rappel de responsabilité, avant la première pose dans ce navigateur. Fermé sans
+           « J’ai compris » : rien n’est posé. La bulle est modale : les cases ne bougent pas
+           pendant qu’elle est ouverte, `coches` reste juste. */
+        if (!await rappelAccepte()) return;
         /* ⛔ LE QUOTA (0.55.00, doctrine France § 3.3) : le pseudo d'abord — le quota
            est le sien —, puis au plus le RESTE est posé ; les autres lignes restent
            cochées pour la tranche suivante. */
