@@ -2,7 +2,7 @@
 // @name         WME POI Event Updater
 // @name:fr      WME POI Event Updater
 // @namespace    http://tampermonkey.net/
-// @version      0.56.03
+// @version      0.57.00
 // @description  Bulk-update WME POI names and descriptions per event via Excel file
 // @description:fr Mise à jour en masse des POI WME par événement via un fichier Excel
 // @author       DrSlump34
@@ -174,10 +174,23 @@
                 cancelBtn:'Annuler',
                 quotaReste:(n,max)=>`Quota : ${n} / ${max} lieux restants sur l’heure glissante`,
                 quotaPlein:(h)=>`Quota atteint : reprise à ${h}`,
-                quotaTitre:(max)=>`Au plus ${max} lieux modifiés par heure glissante et par éditeur (doctrine France des scripts). Une modification compte à l’enregistrement ; annulée avant, elle est rendue.`,
+                quotaTitre:(max)=>`Au plus ${max} lieux modifiés par heure glissante et par éditeur (doctrine France des scripts), sans réglage pour le relever. Un lieu compte dès qu’il est posé, et encore s’il est annulé ensuite : le compte n’est jamais rendu. Il vit dans ce navigateur.`,
                 quotaAltere:'Quota illisible : le script a été modifié. Appliquer est bloqué.',
                 btnApplyQuota:(k,n)=>`Appliquer ${k} des ${n} lignes cochées`,
                 bilanQuota:(n,h)=>`Quota atteint : ${n} ligne(s) cochée(s) non posée(s), restées cochées. Reprise à ${h}.`,
+                gfTitre:'Avertissement du guide France (Wazeopedia, « Lieux — Généralités » et « Nommage ») : rien n’est bloqué, vous restez juge.',
+                gfCapitales:(v)=>`« ${v} » est en capitales : majuscule initiale, puis minuscules`,
+                gfMinuscule:(v)=>`« ${v} » commence par une minuscule`,
+                gfAbrev:(v)=>`« ${v} » : abréviation de type de voie (Av., Bd., Rte…), à écrire en entier`,
+                gfSaint:(v)=>`« ${v} » : contraction de Saint (St-, Ste), à écrire en entier`,
+                gfCategorie:(a,b)=>`catégorie principale changée : ${a} → ${b} (la principale est la première)`,
+                gfTelephone:(v)=>`téléphone « ${v} » : format +33 1 23 45 67 89 attendu (numéros en 08 à part)`,
+                aideGuideT:'Les avertissements du guide France',
+                aideGuide:'Avant de poser, chaque ligne est relue selon le guide France (Wazeopedia France, « Lieux — Généralités » § 1.2, 1.6 et 1.7, et « Nommage des segments, des rues, des routes ») : nom ou nom alternatif en capitales, initiale en minuscule, abréviation de type de voie (Av., Bd.…), contraction de Saint (St-, Ste), catégorie principale changée, téléphone hors du format +33.\n⚠ apparaît sous le nom. C’est un avertissement, pas un verrou : rien n’est décoché, rien n’est refusé, vous restez juge — un nom de marque peut s’écrire autrement.\nPour le reste, le classeur fait foi : il doit venir de vous ou d’un partenaire qui vous autorise à l’utiliser.',
+                aideQuotaT:'Le quota',
+                aideQuota:(max)=>`Au plus ${max} lieux posés par heure glissante et par éditeur (doctrine France des scripts). Le reste s’affiche à côté d’Appliquer ; plein, Appliquer se grise et donne l’heure de reprise.\nUn lieu compte dès qu’il est posé. Annulé ensuite, il compte quand même jusqu’au bout de son heure : le script ne sait pas distinguer avec certitude une annulation d’un enregistrement, et il garde le sens prudent.\nAucun réglage ne relève le plafond. Le compte vit dans ce navigateur : un autre navigateur repart de zéro.`,
+                aideDonneesT:'Sources et connexions',
+                aideDonnees:'Données : le classeur que vous chargez (le vôtre ou celui d’un partenaire). Le script n’interroge aucune source de données tierce et n’envoie rien de la carte ni de vos données.\nBibliothèque : SheetJS 0.20.3 (SheetJS LLC, licence Apache 2.0), chargée depuis cdn.sheetjs.com et vérifiée par son empreinte SHA-256.\nConnexions : au démarrage, lecture de version-min.json sur GitHub (raw.githubusercontent.com, dépôt DrSlump34/WME-POI-Event-Updater) ; une fois par jour, lecture du numéro de la dernière version sur update.greasyfork.org. Rien n’est envoyé que la requête elle-même. Si la version installée n’est pas publiée, le script lit aussi la session Discuss de waze.com pour reconnaître son auteur (empreinte du pseudo, rien n’est transmis).\nLe script NE DÉMARRE PAS si version-min.json dit sa version retirée, si son code ne correspond pas à l’empreinte publiée (copie modifiée) ou si sa version n’est pas publiée : un bandeau le dit, avec le lien de mise à jour. GitHub injoignable : il démarre.',
                 bilanInterrompu:(n)=>`Pose arrêtée : ${n} ligne(s) non posée(s), restées cochées.`,
                 cancelPoseTitle:'Arrêter la pose : ce qui est déjà posé reste dans l’éditeur, sans être enregistré',
                 noPoisLoaded:'✖ Aucun lieu valide chargé',
@@ -306,10 +319,23 @@
                 cancelBtn:'Cancel',
                 quotaReste:(n,max)=>`Quota: ${n} / ${max} places left in the rolling hour`,
                 quotaPlein:(h)=>`Quota reached: resumes at ${h}`,
-                quotaTitre:(max)=>`At most ${max} places changed per rolling hour and per editor (France scripts doctrine). A change counts when saved; undone before saving, it is given back.`,
+                quotaTitre:(max)=>`At most ${max} places changed per rolling hour and per editor (France scripts doctrine); no setting raises it. A place counts as soon as it is written, even if undone afterwards: the count is never given back. It lives in this browser.`,
                 quotaAltere:'Quota unreadable: the script has been modified. Apply is blocked.',
                 btnApplyQuota:(k,n)=>`Apply ${k} of the ${n} ticked rows`,
                 bilanQuota:(n,h)=>`Quota reached: ${n} ticked row(s) not written, left ticked. Resumes at ${h}.`,
+                gfTitre:'France guide warning (Wazeopedia, “Places — General” and “Naming”): nothing is blocked, you decide.',
+                gfCapitales:(v)=>`“${v}” is in capitals: initial capital, then lower case`,
+                gfMinuscule:(v)=>`“${v}” starts with a lower-case letter`,
+                gfAbrev:(v)=>`“${v}”: abbreviated street type (Av., Bd., Rte…), write it in full`,
+                gfSaint:(v)=>`“${v}”: contracted Saint (St-, Ste), write it in full`,
+                gfCategorie:(a,b)=>`main category changed: ${a} → ${b} (the main one is the first)`,
+                gfTelephone:(v)=>`phone “${v}”: +33 1 23 45 67 89 format expected (08 numbers aside)`,
+                aideGuideT:'France guide warnings',
+                aideGuide:'Before writing, each row is checked against the France guide (Wazeopedia France, “Places — General” § 1.2, 1.6 and 1.7, and “Naming segments, streets, roads”): name or alternative name in capitals, lower-case initial, abbreviated street type (Av., Bd.…), contracted Saint (St-, Ste), main category changed, phone not in +33 format.\n⚠ shows under the name. It is a warning, not a lock: nothing is unticked, nothing is refused, you decide — a brand name may be written otherwise.\nFor the rest, the spreadsheet is authoritative: it must come from you or from a partner who allows you to use it.',
+                aideQuotaT:'The quota',
+                aideQuota:(max)=>`At most ${max} places written per rolling hour and per editor (France scripts doctrine). What is left shows next to Apply; when full, Apply is greyed out and gives the time it resumes.\nA place counts as soon as it is written. Undone afterwards, it still counts until its hour is over: the script cannot tell an undo from a save with certainty, and keeps to the safe side.\nNo setting raises the cap. The count lives in this browser: another browser starts from zero.`,
+                aideDonneesT:'Sources and connections',
+                aideDonnees:'Data: the spreadsheet you load (yours or a partner’s). The script queries no third-party data source and sends nothing from the map or about you.\nLibrary: SheetJS 0.20.3 (SheetJS LLC, Apache 2.0 licence), loaded from cdn.sheetjs.com and checked against its SHA-256 hash.\nConnections: at start-up, version-min.json is read on GitHub (raw.githubusercontent.com, repository DrSlump34/WME-POI-Event-Updater); once a day, the latest version number is read on update.greasyfork.org. Nothing is sent but the request itself. If the installed version is not published, the script also reads the Discuss session on waze.com to recognise its author (hash of the username, nothing is transmitted).\nThe script DOES NOT START if version-min.json says its version is withdrawn, if its code does not match the published hash (modified copy) or if its version is not published: a banner says so, with the update link. GitHub unreachable: it starts.',
                 bilanInterrompu:(n)=>`Writing stopped: ${n} row(s) not written, left ticked.`,
                 cancelPoseTitle:'Stop writing: what is already written stays in the editor, unsaved',
                 noPoisLoaded:'✖ No valid place loaded',
@@ -438,10 +464,23 @@
                 cancelBtn:'Abbrechen',
                 quotaReste:(n,max)=>`Kontingent: ${n} / ${max} Orte übrig in der gleitenden Stunde`,
                 quotaPlein:(h)=>`Kontingent erreicht: weiter um ${h}`,
-                quotaTitre:(max)=>`Höchstens ${max} geänderte Orte pro gleitender Stunde und Editor (Skript-Doktrin Frankreich). Eine Änderung zählt beim Speichern; vorher rückgängig gemacht, wird sie zurückgegeben.`,
+                quotaTitre:(max)=>`Höchstens ${max} geänderte Orte pro gleitender Stunde und Editor (Skript-Doktrin Frankreich); keine Einstellung hebt das an. Ein Ort zählt, sobald er geschrieben ist, auch wenn er danach rückgängig gemacht wird: nichts wird zurückgegeben. Der Zähler liegt in diesem Browser.`,
                 quotaAltere:'Kontingent unlesbar: das Skript wurde verändert. Anwenden ist gesperrt.',
                 btnApplyQuota:(k,n)=>`${k} der ${n} angehakten Zeilen anwenden`,
                 bilanQuota:(n,h)=>`Kontingent erreicht: ${n} angehakte Zeile(n) nicht geschrieben, bleiben angehakt. Weiter um ${h}.`,
+                gfTitre:'Hinweis des Frankreich-Leitfadens (Wazeopedia, „Orte — Allgemeines“ und „Benennung“): nichts wird blockiert, Sie entscheiden.',
+                gfCapitales:(v)=>`„${v}“ ist in Großbuchstaben: großer Anfangsbuchstabe, dann Kleinbuchstaben`,
+                gfMinuscule:(v)=>`„${v}“ beginnt mit einem Kleinbuchstaben`,
+                gfAbrev:(v)=>`„${v}“: abgekürzter Straßentyp (Av., Bd., Rte…), ausschreiben`,
+                gfSaint:(v)=>`„${v}“: abgekürztes Saint (St-, Ste), ausschreiben`,
+                gfCategorie:(a,b)=>`Hauptkategorie geändert: ${a} → ${b} (die Hauptkategorie ist die erste)`,
+                gfTelephone:(v)=>`Telefon „${v}“: Format +33 1 23 45 67 89 erwartet (08-Nummern ausgenommen)`,
+                aideGuideT:'Hinweise des Frankreich-Leitfadens',
+                aideGuide:'Vor dem Schreiben wird jede Zeile mit dem Frankreich-Leitfaden abgeglichen (Wazeopedia Frankreich, „Orte — Allgemeines“ § 1.2, 1.6 und 1.7, und „Benennung von Segmenten, Straßen, Wegen“): Name oder alternativer Name in Großbuchstaben, kleiner Anfangsbuchstabe, abgekürzter Straßentyp (Av., Bd.…), abgekürztes Saint (St-, Ste), geänderte Hauptkategorie, Telefon nicht im Format +33.\n⚠ erscheint unter dem Namen. Es ist ein Hinweis, keine Sperre: nichts wird abgehakt, nichts verweigert, Sie entscheiden — ein Markenname kann anders geschrieben sein.\nFür den Rest gilt die Tabelle: sie muss von Ihnen stammen oder von einem Partner, der Ihnen die Nutzung erlaubt.',
+                aideQuotaT:'Das Kontingent',
+                aideQuota:(max)=>`Höchstens ${max} geschriebene Orte pro gleitender Stunde und Editor (Skript-Doktrin Frankreich). Der Rest steht neben Anwenden; ist es voll, wird Anwenden grau und nennt die Uhrzeit der Freigabe.\nEin Ort zählt, sobald er geschrieben ist. Danach rückgängig gemacht, zählt er trotzdem bis zum Ende seiner Stunde: das Skript kann ein Rückgängigmachen nicht sicher von einem Speichern unterscheiden und bleibt auf der sicheren Seite.\nKeine Einstellung hebt die Grenze an. Der Zähler liegt in diesem Browser: ein anderer Browser beginnt bei null.`,
+                aideDonneesT:'Quellen und Verbindungen',
+                aideDonnees:'Daten: die Tabelle, die Sie laden (Ihre oder die eines Partners). Das Skript fragt keine Datenquelle Dritter ab und sendet nichts von der Karte oder über Sie.\nBibliothek: SheetJS 0.20.3 (SheetJS LLC, Lizenz Apache 2.0), geladen von cdn.sheetjs.com und über ihren SHA-256-Hash geprüft.\nVerbindungen: beim Start wird version-min.json auf GitHub gelesen (raw.githubusercontent.com, Repository DrSlump34/WME-POI-Event-Updater); einmal täglich die neueste Versionsnummer auf update.greasyfork.org. Gesendet wird nur die Anfrage selbst. Ist die installierte Version nicht veröffentlicht, liest das Skript auch die Discuss-Sitzung auf waze.com, um seinen Autor zu erkennen (Hash des Benutzernamens, nichts wird übertragen).\nDas Skript STARTET NICHT, wenn version-min.json seine Version als zurückgezogen meldet, wenn sein Code nicht zum veröffentlichten Hash passt (veränderte Kopie) oder wenn seine Version nicht veröffentlicht ist: ein Banner sagt es, mit dem Update-Link. GitHub nicht erreichbar: es startet.',
                 bilanInterrompu:(n)=>`Schreiben abgebrochen: ${n} Zeile(n) nicht geschrieben, bleiben angehakt.`,
                 cancelPoseTitle:'Schreiben abbrechen: bereits Geschriebenes bleibt ungespeichert im Editor',
                 noPoisLoaded:'✖ Kein gültiger Ort geladen',
@@ -570,10 +609,23 @@
                 cancelBtn:'Cancelar',
                 quotaReste:(n,max)=>`Cuota: quedan ${n} / ${max} lugares en la hora móvil`,
                 quotaPlein:(h)=>`Cuota alcanzada: se reanuda a las ${h}`,
-                quotaTitre:(max)=>`Como máximo ${max} lugares modificados por hora móvil y por editor (doctrina de scripts de Francia). Un cambio cuenta al guardar; deshecho antes, se devuelve.`,
+                quotaTitre:(max)=>`Como máximo ${max} lugares modificados por hora móvil y por editor (doctrina de scripts de Francia); ningún ajuste lo eleva. Un lugar cuenta en cuanto se escribe, aunque se deshaga después: nunca se devuelve. El contador vive en este navegador.`,
                 quotaAltere:'Cuota ilegible: el script ha sido modificado. Aplicar está bloqueado.',
                 btnApplyQuota:(k,n)=>`Aplicar ${k} de las ${n} filas marcadas`,
                 bilanQuota:(n,h)=>`Cuota alcanzada: ${n} fila(s) marcada(s) sin escribir, siguen marcadas. Se reanuda a las ${h}.`,
+                gfTitre:'Aviso de la guía de Francia (Wazeopedia, «Lugares — Generalidades» y «Nombres»): nada se bloquea, usted decide.',
+                gfCapitales:(v)=>`«${v}» está en mayúsculas: inicial mayúscula y luego minúsculas`,
+                gfMinuscule:(v)=>`«${v}» empieza por minúscula`,
+                gfAbrev:(v)=>`«${v}»: tipo de vía abreviado (Av., Bd., Rte…), escríbalo completo`,
+                gfSaint:(v)=>`«${v}»: Saint contraído (St-, Ste), escríbalo completo`,
+                gfCategorie:(a,b)=>`categoría principal cambiada: ${a} → ${b} (la principal es la primera)`,
+                gfTelephone:(v)=>`teléfono «${v}»: se espera el formato +33 1 23 45 67 89 (salvo los números 08)`,
+                aideGuideT:'Avisos de la guía de Francia',
+                aideGuide:'Antes de escribir, cada fila se revisa según la guía de Francia (Wazeopedia Francia, «Lugares — Generalidades» § 1.2, 1.6 y 1.7, y «Nombres de segmentos, calles y carreteras»): nombre o nombre alternativo en mayúsculas, inicial en minúscula, tipo de vía abreviado (Av., Bd.…), Saint contraído (St-, Ste), categoría principal cambiada, teléfono fuera del formato +33.\n⚠ aparece bajo el nombre. Es un aviso, no un bloqueo: nada se desmarca, nada se rechaza, usted decide — una marca puede escribirse de otro modo.\nPara lo demás, la hoja de cálculo manda: debe venir de usted o de un socio que le autorice a usarla.',
+                aideQuotaT:'La cuota',
+                aideQuota:(max)=>`Como máximo ${max} lugares escritos por hora móvil y por editor (doctrina de scripts de Francia). Lo que queda se muestra junto a Aplicar; llena, Aplicar se atenúa e indica la hora de reanudación.\nUn lugar cuenta en cuanto se escribe. Deshecho después, sigue contando hasta el final de su hora: el script no distingue con certeza un deshacer de un guardado, y se queda del lado prudente.\nNingún ajuste eleva el límite. El contador vive en este navegador: otro navegador empieza de cero.`,
+                aideDonneesT:'Fuentes y conexiones',
+                aideDonnees:'Datos: la hoja de cálculo que carga (la suya o la de un socio). El script no consulta ninguna fuente de datos de terceros y no envía nada del mapa ni sobre usted.\nBiblioteca: SheetJS 0.20.3 (SheetJS LLC, licencia Apache 2.0), cargada desde cdn.sheetjs.com y verificada por su huella SHA-256.\nConexiones: al iniciar, lectura de version-min.json en GitHub (raw.githubusercontent.com, repositorio DrSlump34/WME-POI-Event-Updater); una vez al día, lectura del número de la última versión en update.greasyfork.org. Solo se envía la propia petición. Si la versión instalada no está publicada, el script lee también la sesión de Discuss en waze.com para reconocer a su autor (huella del nombre de usuario, no se transmite nada).\nEl script NO SE INICIA si version-min.json declara su versión retirada, si su código no coincide con la huella publicada (copia modificada) o si su versión no está publicada: un aviso lo dice, con el enlace de actualización. GitHub inaccesible: se inicia.',
                 bilanInterrompu:(n)=>`Escritura detenida: ${n} fila(s) sin escribir, siguen marcadas.`,
                 cancelPoseTitle:'Detener la escritura: lo ya escrito queda en el editor, sin guardar',
                 noPoisLoaded:'✖ No se cargó ningún lugar válido',
@@ -702,10 +754,23 @@
                 cancelBtn:'Annulla',
                 quotaReste:(n,max)=>`Quota: ${n} / ${max} luoghi rimasti nell’ora mobile`,
                 quotaPlein:(h)=>`Quota raggiunta: si riprende alle ${h}`,
-                quotaTitre:(max)=>`Al massimo ${max} luoghi modificati per ora mobile e per editor (dottrina script Francia). Una modifica conta al salvataggio; annullata prima, viene restituita.`,
+                quotaTitre:(max)=>`Al massimo ${max} luoghi modificati per ora mobile e per editor (dottrina script Francia); nessuna impostazione lo alza. Un luogo conta appena scritto, anche se annullato dopo: non viene mai restituito. Il conteggio vive in questo browser.`,
                 quotaAltere:'Quota illeggibile: lo script è stato modificato. Applica è bloccato.',
                 btnApplyQuota:(k,n)=>`Applica ${k} delle ${n} righe selezionate`,
                 bilanQuota:(n,h)=>`Quota raggiunta: righe selezionate non scritte: ${n}, restano selezionate. Si riprende alle ${h}.`,
+                gfTitre:'Avviso della guida Francia (Wazeopedia, «Luoghi — Generalità» e «Denominazione»): nulla è bloccato, decidi tu.',
+                gfCapitales:(v)=>`«${v}» è in maiuscolo: iniziale maiuscola, poi minuscole`,
+                gfMinuscule:(v)=>`«${v}» inizia con una minuscola`,
+                gfAbrev:(v)=>`«${v}»: tipo di strada abbreviato (Av., Bd., Rte…), da scrivere per intero`,
+                gfSaint:(v)=>`«${v}»: Saint contratto (St-, Ste), da scrivere per intero`,
+                gfCategorie:(a,b)=>`categoria principale cambiata: ${a} → ${b} (la principale è la prima)`,
+                gfTelephone:(v)=>`telefono «${v}»: atteso il formato +33 1 23 45 67 89 (numeri 08 a parte)`,
+                aideGuideT:'Gli avvisi della guida Francia',
+                aideGuide:'Prima di scrivere, ogni riga viene controllata secondo la guida Francia (Wazeopedia Francia, «Luoghi — Generalità» § 1.2, 1.6 e 1.7, e «Denominazione di segmenti, vie, strade»): nome o nome alternativo in maiuscolo, iniziale minuscola, tipo di strada abbreviato (Av., Bd.…), Saint contratto (St-, Ste), categoria principale cambiata, telefono fuori dal formato +33.\n⚠ compare sotto il nome. È un avviso, non un blocco: nulla viene deselezionato, nulla rifiutato, decidi tu — un marchio può scriversi diversamente.\nPer il resto fa fede il foglio di calcolo: deve venire da te o da un partner che ti autorizza a usarlo.',
+                aideQuotaT:'La quota',
+                aideQuota:(max)=>`Al massimo ${max} luoghi scritti per ora mobile e per editor (dottrina script Francia). Il resto è mostrato accanto ad Applica; piena, Applica diventa grigio e indica l’ora di ripresa.\nUn luogo conta appena scritto. Annullato dopo, conta comunque fino alla fine della sua ora: lo script non distingue con certezza un annullamento da un salvataggio, e resta dalla parte prudente.\nNessuna impostazione alza il limite. Il conteggio vive in questo browser: un altro browser riparte da zero.`,
+                aideDonneesT:'Fonti e connessioni',
+                aideDonnees:'Dati: il foglio di calcolo che carichi (tuo o di un partner). Lo script non interroga alcuna fonte di dati di terzi e non invia nulla della mappa né su di te.\nLibreria: SheetJS 0.20.3 (SheetJS LLC, licenza Apache 2.0), caricata da cdn.sheetjs.com e verificata con la sua impronta SHA-256.\nConnessioni: all’avvio, lettura di version-min.json su GitHub (raw.githubusercontent.com, repository DrSlump34/WME-POI-Event-Updater); una volta al giorno, lettura del numero dell’ultima versione su update.greasyfork.org. Non viene inviato nulla oltre la richiesta stessa. Se la versione installata non è pubblicata, lo script legge anche la sessione Discuss su waze.com per riconoscere il suo autore (impronta del nome utente, nulla viene trasmesso).\nLo script NON SI AVVIA se version-min.json dichiara la sua versione ritirata, se il suo codice non corrisponde all’impronta pubblicata (copia modificata) o se la sua versione non è pubblicata: un banner lo dice, con il link di aggiornamento. GitHub irraggiungibile: si avvia.',
                 bilanInterrompu:(n)=>`Scrittura interrotta: righe non scritte: ${n}, restano selezionate.`,
                 cancelPoseTitle:'Interrompi la scrittura: ciò che è già scritto resta nell’editor, non salvato',
                 noPoisLoaded:'✖ Nessun luogo valido caricato',
@@ -834,10 +899,23 @@
                 cancelBtn:'Cancelar',
                 quotaReste:(n,max)=>`Cota: restam ${n} / ${max} locais na hora móvel`,
                 quotaPlein:(h)=>`Cota atingida: retoma às ${h}`,
-                quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts da França). Uma alteração conta ao salvar; desfeita antes, é devolvida.`,
+                quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts da França); nenhuma configuração o aumenta. Um local conta assim que é gravado, mesmo se desfeito depois: nunca é devolvido. A contagem fica neste navegador.`,
                 quotaAltere:'Cota ilegível: o script foi modificado. Aplicar está bloqueado.',
                 btnApplyQuota:(k,n)=>`Aplicar ${k} das ${n} linhas marcadas`,
                 bilanQuota:(n,h)=>`Cota atingida: ${n} linha(s) marcada(s) não gravada(s), continuam marcadas. Retoma às ${h}.`,
+                gfTitre:'Aviso do guia da França (Wazeopedia, “Locais — Generalidades” e “Nomenclatura”): nada é bloqueado, você decide.',
+                gfCapitales:(v)=>`“${v}” está em maiúsculas: inicial maiúscula, depois minúsculas`,
+                gfMinuscule:(v)=>`“${v}” começa com letra minúscula`,
+                gfAbrev:(v)=>`“${v}”: tipo de via abreviado (Av., Bd., Rte…), escreva por extenso`,
+                gfSaint:(v)=>`“${v}”: Saint contraído (St-, Ste), escreva por extenso`,
+                gfCategorie:(a,b)=>`categoria principal alterada: ${a} → ${b} (a principal é a primeira)`,
+                gfTelephone:(v)=>`telefone “${v}”: formato +33 1 23 45 67 89 esperado (números 08 à parte)`,
+                aideGuideT:'Avisos do guia da França',
+                aideGuide:'Antes de gravar, cada linha é conferida com o guia da França (Wazeopedia França, “Locais — Generalidades” § 1.2, 1.6 e 1.7, e “Nomenclatura de segmentos, ruas e estradas”): nome ou nome alternativo em maiúsculas, inicial minúscula, tipo de via abreviado (Av., Bd.…), Saint contraído (St-, Ste), categoria principal alterada, telefone fora do formato +33.\n⚠ aparece sob o nome. É um aviso, não uma trava: nada é desmarcado, nada é recusado, você decide — um nome de marca pode ser escrito de outro jeito.\nPara o resto, vale a planilha: ela deve vir de você ou de um parceiro que autoriza o uso.',
+                aideQuotaT:'A cota',
+                aideQuota:(max)=>`No máximo ${max} locais gravados por hora móvel e por editor (doutrina de scripts da França). O que resta aparece ao lado de Aplicar; cheia, Aplicar fica cinza e mostra a hora de retomada.\nUm local conta assim que é gravado. Desfeito depois, ainda conta até o fim da sua hora: o script não distingue com certeza um desfazer de um salvar, e fica do lado prudente.\nNenhuma configuração aumenta o limite. A contagem fica neste navegador: outro navegador começa do zero.`,
+                aideDonneesT:'Fontes e conexões',
+                aideDonnees:'Dados: a planilha que você carrega (sua ou de um parceiro). O script não consulta nenhuma fonte de dados de terceiros e não envia nada do mapa nem sobre você.\nBiblioteca: SheetJS 0.20.3 (SheetJS LLC, licença Apache 2.0), carregada de cdn.sheetjs.com e verificada pela sua impressão SHA-256.\nConexões: ao iniciar, leitura de version-min.json no GitHub (raw.githubusercontent.com, repositório DrSlump34/WME-POI-Event-Updater); uma vez por dia, leitura do número da última versão em update.greasyfork.org. Nada é enviado além da própria requisição. Se a versão instalada não estiver publicada, o script também lê a sessão do Discuss em waze.com para reconhecer seu autor (impressão do nome de usuário, nada é transmitido).\nO script NÃO INICIA se version-min.json declarar sua versão retirada, se seu código não corresponder à impressão publicada (cópia modificada) ou se sua versão não estiver publicada: um aviso diz isso, com o link de atualização. GitHub inacessível: ele inicia.',
                 bilanInterrompu:(n)=>`Gravação interrompida: ${n} linha(s) não gravada(s), continuam marcadas.`,
                 cancelPoseTitle:'Parar a gravação: o que já foi gravado fica no editor, sem salvar',
                 noPoisLoaded:'✖ Nenhum local válido carregado',
@@ -966,10 +1044,23 @@
                 cancelBtn:'Cancelar',
                 quotaReste:(n,max)=>`Quota: restam ${n} / ${max} locais na hora móvel`,
                 quotaPlein:(h)=>`Quota atingida: retoma às ${h}`,
-                quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts de França). Uma alteração conta ao guardar; anulada antes, é devolvida.`,
+                quotaTitre:(max)=>`No máximo ${max} locais alterados por hora móvel e por editor (doutrina de scripts de França); nenhuma definição o aumenta. Um local conta assim que é escrito, mesmo se anulado depois: nunca é devolvido. A contagem fica neste navegador.`,
                 quotaAltere:'Quota ilegível: o script foi modificado. Aplicar está bloqueado.',
                 btnApplyQuota:(k,n)=>`Aplicar ${k} das ${n} linhas assinaladas`,
                 bilanQuota:(n,h)=>`Quota atingida: ${n} linha(s) assinalada(s) não escrita(s), continuam assinaladas. Retoma às ${h}.`,
+                gfTitre:'Aviso do guia de França (Wazeopedia, «Locais — Generalidades» e «Nomenclatura»): nada é bloqueado, decide você.',
+                gfCapitales:(v)=>`«${v}» está em maiúsculas: inicial maiúscula, depois minúsculas`,
+                gfMinuscule:(v)=>`«${v}» começa por minúscula`,
+                gfAbrev:(v)=>`«${v}»: tipo de via abreviado (Av., Bd., Rte…), escreva por extenso`,
+                gfSaint:(v)=>`«${v}»: Saint contraído (St-, Ste), escreva por extenso`,
+                gfCategorie:(a,b)=>`categoria principal alterada: ${a} → ${b} (a principal é a primeira)`,
+                gfTelephone:(v)=>`telefone «${v}»: formato +33 1 23 45 67 89 esperado (números 08 à parte)`,
+                aideGuideT:'Avisos do guia de França',
+                aideGuide:'Antes de escrever, cada linha é verificada segundo o guia de França (Wazeopedia França, «Locais — Generalidades» § 1.2, 1.6 e 1.7, e «Nomenclatura de segmentos, ruas e estradas»): nome ou nome alternativo em maiúsculas, inicial minúscula, tipo de via abreviado (Av., Bd.…), Saint contraído (St-, Ste), categoria principal alterada, telefone fora do formato +33.\n⚠ aparece sob o nome. É um aviso, não um bloqueio: nada é desmarcado, nada é recusado, decide você — um nome de marca pode escrever-se de outra forma.\nPara o resto, vale a folha de cálculo: deve vir de si ou de um parceiro que autoriza a sua utilização.',
+                aideQuotaT:'A quota',
+                aideQuota:(max)=>`No máximo ${max} locais escritos por hora móvel e por editor (doutrina de scripts de França). O que resta aparece junto de Aplicar; cheia, Aplicar fica a cinzento e indica a hora de retoma.\nUm local conta assim que é escrito. Anulado depois, conta na mesma até ao fim da sua hora: o script não distingue com certeza uma anulação de uma gravação, e fica do lado prudente.\nNenhuma definição aumenta o limite. A contagem fica neste navegador: outro navegador começa do zero.`,
+                aideDonneesT:'Fontes e ligações',
+                aideDonnees:'Dados: a folha de cálculo que carrega (sua ou de um parceiro). O script não consulta nenhuma fonte de dados de terceiros e não envia nada do mapa nem sobre si.\nBiblioteca: SheetJS 0.20.3 (SheetJS LLC, licença Apache 2.0), carregada de cdn.sheetjs.com e verificada pela sua impressão SHA-256.\nLigações: no arranque, leitura de version-min.json no GitHub (raw.githubusercontent.com, repositório DrSlump34/WME-POI-Event-Updater); uma vez por dia, leitura do número da última versão em update.greasyfork.org. Nada é enviado além do próprio pedido. Se a versão instalada não estiver publicada, o script lê também a sessão do Discuss em waze.com para reconhecer o seu autor (impressão do nome de utilizador, nada é transmitido).\nO script NÃO ARRANCA se version-min.json declarar a sua versão retirada, se o seu código não corresponder à impressão publicada (cópia modificada) ou se a sua versão não estiver publicada: um aviso di-lo, com a ligação de atualização. GitHub inacessível: arranca.',
                 bilanInterrompu:(n)=>`Escrita interrompida: ${n} linha(s) não escrita(s), continuam assinaladas.`,
                 cancelPoseTitle:'Parar a escrita: o que já foi escrito fica no editor, sem guardar',
                 noPoisLoaded:'✖ Nenhum local válido carregado',
@@ -1098,10 +1189,23 @@
                 cancelBtn:'ביטול',
                 quotaReste:(n,max)=>`מכסה: נותרו ${n} / ${max} מקומות בשעה המתגלגלת`,
                 quotaPlein:(h)=>`המכסה מוצתה: חידוש בשעה ${h}`,
-                quotaTitre:(max)=>`לכל היותר ${max} מקומות שהשתנו בשעה מתגלגלת ולכל עורך (מדיניות הסקריפטים של צרפת). שינוי נספר בשמירה; שינוי שבוטל לפני כן מוחזר.`,
+                quotaTitre:(max)=>`לכל היותר ${max} מקומות שהשתנו בשעה מתגלגלת ולכל עורך (מדיניות הסקריפטים של צרפת); אין הגדרה שמעלה אותו. מקום נספר ברגע שנכתב, גם אם בוטל אחר כך: הספירה לעולם אינה מוחזרת. הספירה נשמרת בדפדפן זה.`,
                 quotaAltere:'המכסה אינה קריאה: הסקריפט שונה. ההחלה חסומה.',
                 btnApplyQuota:(k,n)=>`החל ${k} מתוך ${n} השורות המסומנות`,
                 bilanQuota:(n,h)=>`המכסה מוצתה: ${n} שורות מסומנות לא נכתבו ונשארו מסומנות. חידוש בשעה ${h}.`,
+                gfTitre:'אזהרה לפי המדריך של צרפת (Wazeopedia, "מקומות — כללי" ו"מתן שמות"): דבר אינו נחסם, ההחלטה שלכם.',
+                gfCapitales:(v)=>`"${v}" כתוב באותיות גדולות: אות ראשונה גדולה ואחריה קטנות`,
+                gfMinuscule:(v)=>`"${v}" מתחיל באות קטנה`,
+                gfAbrev:(v)=>`"${v}": סוג רחוב מקוצר (Av., Bd., Rte…), יש לכתוב במלואו`,
+                gfSaint:(v)=>`"${v}": Saint מקוצר (St-, Ste), יש לכתוב במלואו`,
+                gfCategorie:(a,b)=>`הקטגוריה הראשית שונתה: ${a} ← ${b} (הראשית היא הראשונה)`,
+                gfTelephone:(v)=>`טלפון "${v}": מצופה תבנית +33 1 23 45 67 89 (מספרי 08 בנפרד)`,
+                aideGuideT:'אזהרות המדריך של צרפת',
+                aideGuide:'לפני הכתיבה, כל שורה נבדקת מול המדריך של צרפת (Wazeopedia צרפת, "מקומות — כללי" סעיפים 1.2, 1.6 ו־1.7, ו"מתן שמות למקטעים, רחובות, כבישים"): שם או שם חלופי באותיות גדולות, אות ראשונה קטנה, סוג רחוב מקוצר (Av., Bd.…), Saint מקוצר (St-, Ste), קטגוריה ראשית ששונתה, טלפון שלא בתבנית +33.\n⚠ מופיע מתחת לשם. זו אזהרה ולא נעילה: דבר אינו מבוטל ודבר אינו נדחה, ההחלטה שלכם — שם מותג עשוי להיכתב אחרת.\nלשאר, הגיליון קובע: עליו לבוא מכם או משותף שמתיר לכם להשתמש בו.',
+                aideQuotaT:'המכסה',
+                aideQuota:(max)=>`לכל היותר ${max} מקומות שנכתבו בשעה מתגלגלת ולכל עורך (מדיניות הסקריפטים של צרפת). היתרה מוצגת ליד "החל"; כשהמכסה מלאה, "החל" מואפר ומציין את שעת החידוש.\nמקום נספר ברגע שנכתב. גם אם בוטל אחר כך, הוא נספר עד סוף השעה שלו: הסקריפט אינו מבחין בוודאות בין ביטול לשמירה, ונשאר בצד הזהיר.\nאין הגדרה שמעלה את התקרה. הספירה נשמרת בדפדפן זה: דפדפן אחר מתחיל מאפס.`,
+                aideDonneesT:'מקורות וחיבורים',
+                aideDonnees:'נתונים: הגיליון שאתם טוענים (שלכם או של שותף). הסקריפט אינו פונה לשום מקור נתונים של צד שלישי ואינו שולח דבר מהמפה או עליכם.\nספרייה: SheetJS 0.20.3 (SheetJS LLC, רישיון Apache 2.0), נטענת מ־cdn.sheetjs.com ונבדקת לפי טביעת SHA-256.\nחיבורים: בהפעלה, קריאת version-min.json ב־GitHub (raw.githubusercontent.com, מאגר DrSlump34/WME-POI-Event-Updater); פעם ביום, קריאת מספר הגרסה האחרונה ב־update.greasyfork.org. דבר אינו נשלח מלבד הבקשה עצמה. אם הגרסה המותקנת אינה מפורסמת, הסקריפט קורא גם את הפעלת Discuss ב־waze.com כדי לזהות את מחברו (טביעת שם המשתמש, דבר אינו מועבר).\nהסקריפט אינו מופעל אם version-min.json מציין שגרסתו הוסרה, אם הקוד שלו אינו תואם לטביעה שפורסמה (עותק ששונה) או אם גרסתו אינה מפורסמת: באנר מציין זאת, עם קישור לעדכון. GitHub אינו זמין: הוא מופעל.',
                 bilanInterrompu:(n)=>`הכתיבה נעצרה: ${n} שורות לא נכתבו ונשארו מסומנות.`,
                 cancelPoseTitle:'עצירת הכתיבה: מה שכבר נכתב נשאר בעורך, ללא שמירה',
                 noPoisLoaded:'✖ לא נטען אף מקום תקין',
@@ -1552,6 +1656,7 @@
 }
 .peu-footer-help { font-size: .833em; color: var(--peu-text2, #566372); line-height: 1.4; flex: 1; min-width: 150px; }
 .peu-footer-actions { display: flex; gap: 6px; align-items: center; margin-inline-start: auto; }
+.peu-gf { margin-top: 3px; padding-left: 5px; border-left: 3px solid var(--peu-orange, #f57c00); font-size: .833em; line-height: 1.35; color: var(--peu-text, #2d3748); }
 .peu-quota { font-size: .833em; color: var(--peu-text2, #566372); font-variant-numeric: tabular-nums; }
 .peu-quota.plein { color: var(--peu-orange, #f57c00); font-weight: 700; }
 .peu-alert ul { margin: 3px 0 0; padding-inline-start: 16px; }
@@ -2469,6 +2574,82 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
     }
     // ==== /banc:apercu ====
 
+    // ==== banc:guide ====
+    // Extrait par tools/banc-guide.mjs : du texte seulement, ni DOM, ni SDK.
+    /* ⭐⭐⭐ LE GUIDE FRANCE, EN AVERTISSEMENT (0.57.00 ; audit du 01/11/2026, constat 1 —
+       constat 5 de la fiche du 09/10). Avant la 0.57, la valeur du classeur était posée
+       telle quelle : rien ne disait qu'elle contredisait le guide.
+       SOURCES (Wazeopedia France, relue le 01/11/2026 dans la copie du 23/09/2026) :
+         - « Lieux — Généralités » (Discuss 375593) : § 1.2 « les règles de syntaxe de
+           nommage des POI et de leur adresse sont strictement les mêmes que pour les
+           segments » ; § 1.6 « la catégorie principale est définie en premier » ;
+           § 1.7 téléphone « +33 », « séparés par des espaces », les 08 à part ;
+         - « Nommage des segments, des rues, des routes » (375658), « Formatage
+           standardisé » (majuscules ; « N'utilisez pas les abréviations… Av., Bd. ») et
+           « Ce qu'il ne faut PAS faire » (« Les contractions sont interdites… St-Fargeau »).
+       Les motifs d'abréviation et de contraction, et le critère « en capitales », sont
+       ceux de WME Naming Auditor (RE_ABREV, RE_SAINT, nomEnCapitales), déjà éprouvés.
+       ⛔ UN AVERTISSEMENT N'EST PAS UN VERROU : rien n'est décoché ni refusé, l'éditeur
+          reste juge (un nom de marque s'écrit comme la marque). On ne relit QUE ce qui
+          serait posé et qui change : une valeur déjà sur la carte n'est pas un geste.
+       ⚠️ Hors champ, volontairement : la « nature du lieu dans le nom » (le guide admet
+          « Mairie » et exige « Parking … » : un motif mentirait), et la règle « Parking
+          seul » (les deux pages du guide se contredisent). */
+    const GF_ABREV = /(^|\s)(av|bd|bld|blvd|bvd|rte|rt|ch|pl|imp|all|sq|fbg)\.(\s|$)/i;
+    const GF_SAINT = /(^|\s)[Ss]te?s?[-\s][A-ZÀ-Ý]/;
+    /** En capitales : au moins deux mots de deux lettres, aucun en minuscules (WNA). */
+    function gfEnCapitales(nom) {
+        const mots = String(nom || '').split(/[^A-Za-zÀ-ÿ]+/).filter((m) => m.length >= 2);
+        if (mots.length < 2) return false;
+        return mots.every((m) => m === m.toUpperCase()) && /[A-ZÀ-Ý]/.test(nom);
+    }
+    function gfNom(valeur, sortie) {
+        const n = String(valeur || '').trim();
+        if (!n) return;
+        if (gfEnCapitales(n)) sortie.push({ cle: 'gfCapitales', args: [n] });
+        else if (/^[a-zà-ÿ]/.test(n)) sortie.push({ cle: 'gfMinuscule', args: [n] });
+        if (GF_ABREV.test(n)) sortie.push({ cle: 'gfAbrev', args: [n] });
+        if (GF_SAINT.test(n)) sortie.push({ cle: 'gfSaint', args: [n] });
+    }
+    /** Vrai si un numéro FRANÇAIS n'est pas au format du guide ; un numéro étranger ou en 08 est hors guide. */
+    function gfTelephoneHorsFormat(valeur) {
+        const s = String(valeur || '').trim();
+        const c = s.replace(/[\s.\-]/g, '');
+        if (!c || /^08/.test(c) || /^\+338/.test(c)) return false;
+        if (/^0[1-79]\d{8}$/.test(c)) return true;
+        if (/^\+33/.test(c)) return !/^\+33 [1-79]( \d\d){4}$/.test(s);
+        return false;
+    }
+    /**
+     * Les avertissements d'une ligne : `[{ cle, args }]`, vide si rien à dire.
+     * @param nom        le nom qui serait posé (retouche comprise)
+     * @param nomChange  vrai s'il diffère du lieu
+     * @param aPoser     les champs du lot D2 lus dans le classeur
+     * @param attributs  le lieu tel que WME le porte (null s'il est introuvable)
+     */
+    function avertissementsGuide(nom, nomChange, aPoser, attributs) {
+        const out = [], a = aPoser || {}, lieu = attributs || {};
+        if (nomChange) gfNom(nom, out);
+        if (Array.isArray(a.aliases)) {
+            const avant = Array.isArray(lieu.aliases) ? lieu.aliases : [];
+            a.aliases.filter((x) => !avant.includes(x)).forEach((x) => gfNom(x, out));
+        }
+        if (attributs && Array.isArray(a.categories) && a.categories.length) {
+            const p0 = (Array.isArray(lieu.categories) ? lieu.categories : [])[0];
+            if (p0 && a.categories[0] !== p0) out.push({ cle: 'gfCategorie', args: [p0, a.categories[0]] });
+        }
+        if (typeof a.phone === 'string' && a.phone !== (lieu.phone || '') && gfTelephoneHorsFormat(a.phone)) {
+            out.push({ cle: 'gfTelephone', args: [a.phone] });
+        }
+        return out;
+    }
+    /** Le texte affiché sous le nom ; `nomCategorie` traduit une clé de catégorie. */
+    function texteGuide(liste, traduire, nomCategorie) {
+        return (liste || []).map((x) => traduire(x.cle,
+            ...(x.cle === 'gfCategorie' ? x.args.map((c) => nomCategorie(c)) : x.args))).join(' · ');
+    }
+    // ==== /banc:guide ====
+
     /* Le SDK, obtenu une seule fois. `@grant none` : il vient de la page.
        ⚠️ S'il manque (version de WME plus ancienne), les champs du lot D2 ne se
           posent pas — et cela DOIT se voir dans le rapport, pas se taire. */
@@ -2541,10 +2722,13 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
           cœur seul, ou la sonde seule, BLOQUE Appliquer au lieu de relever le quota.
        Une entrée par lieu posé : { t: heure de la pose, v: lieu, e: 0 réservé (en
        attente dans WME) | 1 enregistré, p: session }. Réservée à la pose (jamais plus
-       que le plafond en attente), confirmée par `wme-save-finished`, rendue si WME
-       n'a plus rien en attente sans qu'on ait enregistré (annulation totale).
-       Une réservation d'une AUTRE page (fermée sans enregistrer) n'est jamais rendue
-       sur un doute : elle compte jusqu'au bout de sa fenêtre.
+       que le plafond en attente), confirmée par `wme-save-finished`.
+       ⛔ 0.57.00 : UNE RÉSERVATION N'EST PLUS JAMAIS RENDUE. La 0.55 la rendait quand
+          WME n'avait plus rien en attente, sur une hypothèse que le code disait lui-même
+          NON MESURÉE (l'ordre entre `wme-save-finished` et la chute du compteur) : si
+          elle était fausse, des lieux ENREGISTRÉS étaient rendus au lieu d'être comptés.
+          Faute de mesure, on garde le sens prudent : un lieu posé puis annulé compte
+          jusqu'au bout de son heure (audit du 01/11/2026, constat 3).
        La liste est brouillée par une clé tirée du pseudo et SCELLÉE : une copie
        retouchée n'est pas ignorée, elle bloque Appliquer une heure.
        ⚠️ Limite d'un contrôle dans le navigateur : décourager, pas empêcher.
@@ -2553,11 +2737,14 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
         for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; }
         return x >>> 0; };
     // Le cœur de calcul : plafond, fenêtre (ms).
-    const _pm = 0x96, _pf = 0x36ee80;
+    /* ⚖️ 0.57.00 : le plafond de la doctrine passe de 150 à 500 lieux par heure
+       glissante (décision de l'auteur, 01/11/2026). Cœur, sonde ET somme relevés
+       ensemble : `_ps ^ 0x1f4 ^ 0x36ee80 === 0x4e72dc3`. */
+    const _pm = 0x1f4, _pf = 0x36ee80;
     // La sonde du cœur, et la somme qui la recoupe : `_pc` exige les trois d'accord.
-    const _pk = [0x96, 0x36ee80];
+    const _pk = [0x1f4, 0x36ee80];
     const _ps = 0x4d1c2b7;
-    const _pq = 0x4e72ca1;
+    const _pq = 0x4e72dc3;
     const SESSION_PEU = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const _ph = (x) => (x && typeof x === 'object' && typeof x.t === 'number' ? x.t : NaN);
     function quotaPeu(entrees, maintenant) {
@@ -2650,13 +2837,6 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
         }));
         return n;
     }
-    // WME n'a plus rien en attente et rien n'a été enregistré : les réservations de cette page sont rendues.
-    function rendreQuota() {
-        const l = lireQuota(), garde = l.filter((x) => !(x.e === 0 && x.p === SESSION_PEU));
-        ecrireQuota(garde);
-        return l.length - garde.length;
-    }
-    const enAttenteIci = () => lireQuota().some((x) => x.e === 0 && x.p === SESSION_PEU);
     // ==== /banc:quota ====
 
     /** La date du jour en AAAA-MM-JJ : un nom de fichier ne se lit pas dans une langue. */
@@ -3068,7 +3248,11 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
             +   '<input type="text" class="peu-input' + (vue.nomVide ? ' peu-efface' : '') + '" data-nom dir="auto"'
             +     (fige ? ' disabled' : '') + efface(vue.nomVide, 'nomEfface')
             +     ' value="' + esc(vue.nom) + '" title="' + esc(t('colNameTitle')) + '"'
-            +     ' aria-label="' + esc(t('colName')) + '"></td>'
+            +     ' aria-label="' + esc(t('colName')) + '">'
+            /* ⚠ LE GUIDE FRANCE (0.57.00) : un avertissement, sous le nom, qui ne
+               touche ni à la case ni au badge. Vide, il est masqué. */
+            +   '<div class="peu-gf" data-guide title="' + esc(t('gfTitre')) + '"'
+            +     (vue.guideTexte ? '' : ' hidden') + '>' + (vue.guideTexte ? '⚠ ' + esc(vue.guideTexte) : '') + '</div></td>'
             + '<td>' + vieux(vue.ancienDesc, vue.descChange)
             +   '<textarea class="peu-textarea' + (effaceDesc ? ' peu-efface' : '') + '" data-desc rows="1" dir="auto"'
             +     (fige ? ' disabled' : '') + efface(effaceDesc, 'descEffacee')
@@ -3907,7 +4091,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
     //  - si son code ne correspond pas à l'empreinte publiée pour sa version (`empreintes`) — copie
     //    modifiée ou abîmée. L'empreinte est un SHA-256 du code, sans les lignes @downloadURL et
     //    @updateURL que GreasyFork réécrit ;
-    //  - si le gestionnaire de scripts ne lui donne pas son code (Tampermonkey requis : choix de l'auteur) ;
+    //    (Le code se lit dans l'enveloppe `_wmeIntegre`, pas dans le gestionnaire : un code illisible ne
+    //    bloque pas, il démarre — `_vmVerdict` plus bas.)
     //  - si sa version n'est pas publiée (absente de `empreintes`) — sauf pour l'auteur, qui essaie ses
     //    versions avant de les publier.
     // Fichier injoignable ou illisible : le script démarre (une panne de GitHub ne doit pas paralyser
@@ -3937,6 +4122,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         const estAuteur = n => !!n && _vmHx(String(n).toLowerCase()) === 0xc0bef069;
         try {
             const w = (typeof unsafeWindow !== 'undefined' && unsafeWindow.getWmeSdk) ? unsafeWindow : window;
+            /* 0.57.00 : en `mode: 'async'` comme le SDK principal — le mode synchrone
+               disparaît le 01/01/2027 (audit du 01/11/2026, constat 4). Son seul appel
+               est attendu juste en dessous. */
             const sdkVm = w.getWmeSdk({ scriptId: 'wme-poi-event-updater-vm', scriptName: String('WME POI Event Updater') + ' (version)', mode: 'async' });
             for (let i = 0; i < 20; i++) {
                 let u = null;
@@ -4160,13 +4348,16 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         titreAide.className = 'peu-sec';
         titreAide.innerHTML = '<span aria-hidden="true">❓</span>' + esc(t('sbAide'));
         container.appendChild(titreAide);
-        [['aideClasseurT', 'aideClasseur'], ['aideRelireT', 'aideRelire'], ['aideEtatsT', 'aideEtats']].forEach(([cleT, cleC], i) => {
+        /* 0.57.00 (audit du 01/11/2026) : le guide France, le quota et ce qui sort du
+           navigateur sont DITS ici, pas seulement dans la description GreasyFork. */
+        [['aideClasseurT', 'aideClasseur'], ['aideRelireT', 'aideRelire'], ['aideEtatsT', 'aideEtats'],
+         ['aideGuideT', 'aideGuide'], ['aideQuotaT', 'aideQuota'], ['aideDonneesT', 'aideDonnees']].forEach(([cleT, cleC], i) => {
             const bloc = document.createElement('div');
             bloc.className = 'peu-help-section';
             bloc.innerHTML = '<button type="button" class="peu-help-hdr" aria-expanded="false" aria-controls="peu-aide-' + i + '">'
                 + '<span>' + esc(t(cleT)) + '</span><span aria-hidden="true">▶</span></button>'
                 + '<div class="peu-help-body" id="peu-aide-' + i + '" hidden></div>';
-            bloc.querySelector('.peu-help-body').textContent = t(cleC);
+            bloc.querySelector('.peu-help-body').textContent = t(cleC, _pm);
             const hdr = bloc.querySelector('.peu-help-hdr');
             hdr.addEventListener('click', () => {
                 const ouvert = hdr.getAttribute('aria-expanded') !== 'true';
@@ -5006,7 +5197,12 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
            faux, sur un fichier juste. On l'allume donc, on attend que WME serve
            les lieux, et l'on RELIT : un clic qui n'a rien allumé ne vaut pas un
            calque allumé. */
-        /* `null` = on ne sait pas lire : on ne bloque pas sur une incertitude. */
+        /* `null` = on ne sait pas lire : on ne bloque pas sur une incertitude.
+           ⚠️ LE CLIC SUR `#layer-switcher-group_places` RESTE (audit du 01/11/2026,
+              constat 5, gardé et déclaré) : le SDK dit si le calque est allumé, mais
+              `Map.setLayerVisibility` ne déclenche pas le chargement des lieux (mesuré
+              sur WCT, fiche wme-sdk-pieges). Si l'identifiant disparaît, rien ne
+              casse : la relecture échoue et le message `layerOffMsg` le dit. */
         const lieuxVisibles = async () => {
             try { return await obtenirSdk().Map.isLayerVisible({ layerName: 'venues' }); } catch (e) { return null; }
         };
@@ -5085,6 +5281,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
             niveau: venue && venue.attributes ? (venue.attributes.lockRank || 0) + 1 : 0,
             pertes: attributs && aPoser ? Object.keys(pertesDeLaPose(attributs, aPoser)).length : 0,
             champsDiff: champsQuiDifferent(attributs, aPoser),
+            /* 0.57.00 : le guide France, en avertissement — jamais dans le cochage. */
+            guideTexte: texteGuide(avertissementsGuide(nom, nomChange, aPoser, attributs), t,
+                (c) => (VALEURS_WME.categories[c] || [c])[0]),
         };
     }
 
@@ -5157,6 +5356,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
             el.placeholder = oui ? t(cle) : '';
         };
         efface(tr.querySelector('[data-nom]'), v.nomVide, 'nomEfface');
+        const guide = tr.querySelector('[data-guide]');
+        if (guide) { guide.textContent = v.guideTexte ? '⚠ ' + v.guideTexte : ''; guide.hidden = !v.guideTexte; }
         efface(tr.querySelector('[data-desc]'), v.descChange && v.desc === '', 'descEffacee');
     }
 
@@ -5440,42 +5641,26 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         catch (e) { return new Date(ms).toTimeString().slice(0, 5); }
     }
 
-    /* ---- Le quota dans WME (0.55.00) : confirmation et rendu ----
+    /* ---- Le quota dans WME (0.55.00) : confirmation ----
        ⭐ CONFIRMÉ À L'ENREGISTREMENT : `wme-save-finished` réussi ⇒ les réservations
-          de cette page comptent (WME enregistre toute sa pile d'un coup).
-       ⭐ RENDU SUR ANNULATION TOTALE : des réservations en attente, WME qui ne compte
-          plus AUCUNE modification non enregistrée, deux relevés de suite (8 s), sans
-          enregistrement entre-temps ⇒ tout a été défait (Ctrl+Z ou « Annuler tout »).
-       ⚠️ HYPOTHÈSE NON MESURÉE : `wme-save-finished` arrive moins de 4 s après que le
-          compteur est tombé à zéro. Sans l'événement (SDK qui le refuse), on ne rend
-          RIEN : une réservation douteuse compte jusqu'au bout de sa fenêtre.
-       ⚠️ Une annulation PARTIELLE n'est pas vue : le lieu défait compte quand même. */
-    let _quotaEcoute = false, _quotaZeros = 0;
+          de cette page passent « enregistrées » (WME enregistre toute sa pile d'un coup).
+       ⛔ 0.57.00 : PLUS AUCUN RENDU SUR ANNULATION. La 0.55 rendait les réservations
+          quand le compteur de WME restait à zéro deux relevés de suite, en supposant —
+          sans l'avoir mesuré — que `wme-save-finished` arrivait moins de 4 s après la
+          chute du compteur. Une hypothèse fausse aurait rendu des lieux ENREGISTRÉS.
+          Tant que cet ordre n'est pas mesuré dans WME, un lieu posé compte pour son
+          heure, annulé ou non : c'est dit dans l'infobulle du quota et dans l'aide. */
     function brancherQuota() {
         try {
             obtenirSdk().Events.on({ eventName: 'wme-save-finished', eventHandler: (r) => {
                 if (!r || !r.success) return;
-                _quotaZeros = 0;
                 const n = confirmerQuota();
                 if (n) console.info('[WPEU] quota : ' + n + ' lieu(x) enregistré(s), compté(s)');
                 if (document.getElementById('peu-overlay')) majPied();
             } });
-            _quotaEcoute = true;
         } catch (e) { console.warn('[WPEU] quota : enregistrement non écouté —', e && e.message); }
-        setInterval(() => { veillerQuota().catch(() => { /* prochain tour */ }); }, 4000);
-    }
-    async function veillerQuota() {
-        if (_quotaEcoute && !_occupe && enAttenteIci()) {
-            const n = await nbModifsEnAttente();
-            _quotaZeros = n === 0 ? _quotaZeros + 1 : 0;
-            if (_quotaZeros >= 2 && enAttenteIci()) {
-                _quotaZeros = 0;
-                const k = rendreQuota();
-                if (k) console.info('[WPEU] quota : ' + k + ' réservation(s) rendue(s) — plus rien en attente dans WME');
-            }
-        } else _quotaZeros = 0;
         // Le reste et l'heure de reprise suivent le temps, même sans geste.
-        if (document.getElementById('peu-overlay') && !_occupe) majPied();
+        setInterval(() => { if (document.getElementById('peu-overlay') && !_occupe) majPied(); }, 4000);
     }
 
     let _peuInited = false;
