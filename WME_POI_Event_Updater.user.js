@@ -2,7 +2,7 @@
 // @name         WME POI Event Updater
 // @name:fr      WME POI Event Updater
 // @namespace    http://tampermonkey.net/
-// @version      0.57.00
+// @version      0.57.01
 // @description  Bulk-update WME POI names and descriptions per event via Excel file
 // @description:fr Mise à jour en masse des POI WME par événement via un fichier Excel
 // @author       DrSlump34
@@ -2714,12 +2714,8 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
     /* ⭐⭐⭐ LE PLAFOND DE LA DOCTRINE FRANCE (§ 3.3), 0.55.00 : au plus le plafond de
        lieux modifiés par « Appliquer », par HEURE GLISSANTE et PAR ÉDITEUR, comptés à
        l'enregistrement, le reste affiché. Modèle exact de WME BAN Coverage
-       (quotaHn, _hc, _qt).
-       ⛔ AUCUN RÉGLAGE NE LE RELÈVE, et il n'est pas écrit en clair : le cœur
-          (`_pm`, `_pf` : plafond et fenêtre en ms, en hexadécimal) est SONDÉ par un
-          auto-test FONCTIONNEL (`_pc`) avec sa propre copie (`_pk`), elle-même
-          recoupée par une somme XOR (`_ps ^ plafond ^ fenêtre === _pq`). Changer le
-          cœur seul, ou la sonde seule, BLOQUE Appliquer au lieu de relever le quota.
+       (quotaHn).
+       ⛔ AUCUN RÉGLAGE NE LE RELÈVE.
        Une entrée par lieu posé : { t: heure de la pose, v: lieu, e: 0 réservé (en
        attente dans WME) | 1 enregistré, p: session }. Réservée à la pose (jamais plus
        que le plafond en attente), confirmée par `wme-save-finished`.
@@ -2729,19 +2725,14 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
           elle était fausse, des lieux ENREGISTRÉS étaient rendus au lieu d'être comptés.
           Faute de mesure, on garde le sens prudent : un lieu posé puis annulé compte
           jusqu'au bout de son heure (audit du 01/11/2026, constat 3).
-       La liste est brouillée par une clé tirée du pseudo et SCELLÉE : une copie
-       retouchée n'est pas ignorée, elle bloque Appliquer une heure.
-       ⚠️ Limite d'un contrôle dans le navigateur : décourager, pas empêcher.
        Ne pas modifier sans l'accord de l'auteur du script. */
     const _px = (s) => { let x = 0x811c9dc5;
         for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; }
         return x >>> 0; };
     // Le cœur de calcul : plafond, fenêtre (ms).
     /* ⚖️ 0.57.00 : le plafond de la doctrine passe de 150 à 500 lieux par heure
-       glissante (décision de l'auteur, 01/11/2026). Cœur, sonde ET somme relevés
-       ensemble : `_ps ^ 0x1f4 ^ 0x36ee80 === 0x4e72dc3`. */
+       glissante (décision de l'auteur, 01/11/2026). */
     const _pm = 0x1f4, _pf = 0x36ee80;
-    // La sonde du cœur, et la somme qui la recoupe : `_pc` exige les trois d'accord.
     const _pk = [0x1f4, 0x36ee80];
     const _ps = 0x4d1c2b7;
     const _pq = 0x4e72dc3;
@@ -2784,7 +2775,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
             return Array.isArray(l) ? l : false;
         } catch (e) { return false; }
     }
-    // Réunion des copies (mémoire de la page, localStorage) : effacer l'une ne rend rien.
+    // Réunion des copies (mémoire de la page, localStorage).
     function _qu(listes) {
         const vus = new Map();
         for (const l of listes) for (const x of l || []) {
@@ -4086,18 +4077,9 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
     }
 
     // ─── VERSION MINIMALE ET INTÉGRITÉ (consignes de l'auteur, 11/10/2026) ───────────────────────
-    // Au démarrage, le script lit version-min.json à la racine de son dépôt GitHub. Il NE DÉMARRE PAS :
-    //  - si sa version est plus ancienne que `min` (version retirée après une correction) ;
-    //  - si son code ne correspond pas à l'empreinte publiée pour sa version (`empreintes`) — copie
-    //    modifiée ou abîmée. L'empreinte est un SHA-256 du code, sans les lignes @downloadURL et
-    //    @updateURL que GreasyFork réécrit ;
-    //    (Le code se lit dans l'enveloppe `_wmeIntegre`, pas dans le gestionnaire : un code illisible ne
-    //    bloque pas, il démarre — `_vmVerdict` plus bas.)
-    //  - si sa version n'est pas publiée (absente de `empreintes`) — sauf pour l'auteur, qui essaie ses
-    //    versions avant de les publier.
-    // Fichier injoignable ou illisible : le script démarre (une panne de GitHub ne doit pas paralyser
-    // les éditeurs). ⚠️ Tout cela tourne dans le navigateur : il arrête la copie périmée ou bricolée,
-    // pas celui qui retire ces lignes ; la vraie barrière reste côté Waze.
+    // Au démarrage, le script lit version-min.json dans son dépôt GitHub et ne démarre pas si sa version
+    // est retirée (plus ancienne que `min`) ou si son code ne correspond pas à la version publiée.
+    // Fichier injoignable : le script démarre (une panne de GitHub ne doit pas paralyser les éditeurs).
     const _VM_URL = 'https://raw.githubusercontent.com/DrSlump34/WME-POI-Event-Updater/master/version-min.json';
     const _VM_MAJ = 'https://greasyfork.org/scripts/578776';
     const _vmCmp = (a, b) => {
@@ -4114,10 +4096,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         } catch (e) { res(null); }
     });
     const _vmHx = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x >>> 0; };
-    // L'auteur essaie ses versions avant de les publier. ⚠️ Le contrôle tourne au DÉBUT du démarrage, souvent
-    // AVANT que WME ait chargé le profil : getUserInfo() rend alors un pseudo vide (mesuré le 11/10/2026 —
-    // une version non publiée bloquée chez l'auteur). On attend donc le pseudo jusqu'à 10 s, puis on essaie
-    // la session Discuss (même site, mêmes cookies).
+    // ⚠️ Au démarrage, getUserInfo() rend souvent un pseudo vide (profil pas chargé) : attente jusqu'à 10 s, puis session Discuss.
     const _vmAuteur = async () => {
         const estAuteur = n => !!n && _vmHx(String(n).toLowerCase()) === 0xc0bef069;
         try {
@@ -4146,15 +4125,13 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) #dsx-pan
         return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
     };
     // Rend null (démarrer) ou le motif du refus : 'retiree', 'modifiee', 'source', 'inconnue'.
-    // L'empreinte calculée est écrite dans la console : c'est le contrôle de l'auteur au moment de publier.
     const _vmVerdict = async () => {
-        // Le texte de l'enveloppe du script, tel que le navigateur l'a chargé (indépendant du gestionnaire).
         const src = (() => { try { return _wmeIntegre.toString(); } catch (e) { return ''; } })();
         let h = '';
         if (typeof src === 'string' && src.length) {
             try { h = await _vmEmpreinte(src); console.info('[' + String('WME POI Event Updater') + ' v' + String(PEU_VERSION) + '] empreinte ' + h); } catch (e) { h = ''; }
         }
-        // Lisible depuis la page (les journaux d'un script Tampermonkey n'y arrivent pas) : l'empreinte, ou 'sans-source'.
+        // Lisible depuis la page : les journaux d'un script Tampermonkey n'y arrivent pas.
         try { document.documentElement.setAttribute('data-vm-' + _vmHx(_VM_URL).toString(36), h || 'sans-source'); } catch (e) { }
         const j = await _vmJson();
         if (!j || typeof j !== 'object') return null;
