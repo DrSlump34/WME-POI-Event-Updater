@@ -2,7 +2,7 @@
 // @name         WME POI Event Updater
 // @name:fr      WME POI Event Updater
 // @namespace    http://tampermonkey.net/
-// @version      0.59.00
+// @version      0.60.01
 // @description  Bulk-update WME POI names and descriptions per event via Excel file
 // @description:fr Mise à jour en masse des POI WME par événement via un fichier Excel
 // @author       DrSlump34
@@ -3402,7 +3402,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
             || document.querySelector('.overlay-buttons-container');
     }
 
-    // >>> DSX-DOCK 1.0.9 — rangement partagé des boutons de carte des scripts de DrSlump34.
+    // >>> DSX-DOCK 1.0.10 — rangement partagé des boutons de carte des scripts de DrSlump34.
     // Copie IDENTIQUE dans chaque script (source : Projets/DSX-Dock/dsx-dock.js ; contrôle :
     // node Projets/DSX-Dock/verifier-copies.js). Ne pas modifier ici : modifier la source, puis recopier.
     //
@@ -3416,7 +3416,7 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .peu-con
     //  - Le VRAI élément est déplacé, jamais recréé : ses écouteurs suivent.
     //  - Priorité pour rester visible : actif, puis épinglé (📌 dans le panneau), puis ordre fixe (identifiant).
     const dsxDock = (() => {
-        const V = '1.0.9';
+        const V = '1.0.10';
         const cmp = (a, b) => {
             const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
             for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; }
@@ -3510,6 +3510,14 @@ html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .overlay
 html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]) .overlay-buttons-container :is([data-dsx-actif="1"], .actif, .on) > [data-dsx-boite]:not(#dsx-s1):not(#dsx-s2):not(#dsx-s3) { background: rgba(138,180,248,.24) !important; }
 html[wz-theme="dark"]:not([data-wme-studio]) .overlay-buttons-container [data-dsx-boite]:is([data-dsx-actif="1"], .actif, .on, :has(.actif, .on)):not(#dsx-s1):not(#dsx-s2):not(#dsx-s3),
 html[wz-theme="dark"]:not([data-wme-studio]) .overlay-buttons-container :is([data-dsx-actif="1"], .actif, .on) > [data-dsx-boite]:not(#dsx-s1):not(#dsx-s2):not(#dsx-s3) { background: #394457 !important; }
+/* 1.0.10 — Bouton « en cours d'usage » : un ANNEAU en plus du fond teinté. Le fond seul ne se distinguait presque pas
+   (#e3f2fd sur blanc : 1,14:1) ; charte commune des scripts, décision de l'auteur du 15/12/2026. Couleur par thème. */
+html[data-wme-studio], html[wz-theme="dark"] { --dsx-anneau: #1565c0; }
+html:is([data-wme-studio-theme="dark"],[data-wme-studio-theme="black"]), html[wz-theme="dark"]:not([data-wme-studio]) { --dsx-anneau: #8ab4f8; }
+html:is([data-wme-studio], [wz-theme="dark"]) .overlay-buttons-container [data-dsx-boite]:is([data-dsx-actif="1"], .actif, .on, :has(.actif, .on)):not(#dsx-s1):not(#dsx-s2):not(#dsx-s3),
+html:is([data-wme-studio], [wz-theme="dark"]) .overlay-buttons-container :is([data-dsx-actif="1"], .actif, .on) > [data-dsx-boite]:not(#dsx-s1):not(#dsx-s2):not(#dsx-s3) { box-shadow: inset 0 0 0 2px var(--dsx-anneau) !important; }
+html[data-wme-studio]:not([data-wme-studio-compact="on"]) .overlay-buttons-container [data-dsx-boite]:is([data-dsx-actif="1"], .actif, .on, :has(.actif, .on)):not(#dsx-s1):not(#dsx-s2):not(#dsx-s3),
+html[data-wme-studio]:not([data-wme-studio-compact="on"]) .overlay-buttons-container :is([data-dsx-actif="1"], .actif, .on) > [data-dsx-boite]:not(#dsx-s1):not(#dsx-s2):not(#dsx-s3) { box-shadow: inset 0 0 0 2px var(--dsx-anneau), var(--wme-studio-shadow, 0 2px 6px rgba(0,0,0,.3)) !important; }
 /* 1.0.7 — Dans le panneau « ⋯ », les icônes sont posées à plat, sans fond ni ombre, quel que soit le script :
    Magic Wand et Data Layers y gardaient leur carré blanc (vu le 12/12/2026). */
 #dsx-panneau [data-dsx-dock]:not(#dsx-s1):not(#dsx-s2), #dsx-panneau [data-dsx-dock]:not(#dsx-s1):not(#dsx-s2) > button { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
@@ -5528,21 +5536,32 @@ html[wz-theme="dark"]:not([data-wme-studio]) .overlay-buttons-container :is([dat
            les lieux, et l'on RELIT : un clic qui n'a rien allumé ne vaut pas un
            calque allumé. */
         /* `null` = on ne sait pas lire : on ne bloque pas sur une incertitude.
-           ⚠️ LE CLIC SUR `#layer-switcher-group_places` RESTE (audit du 01/11/2026,
-              constat 5, gardé et déclaré) : le SDK dit si le calque est allumé, mais
-              `Map.setLayerVisibility` ne déclenche pas le chargement des lieux (mesuré
-              sur WCT, fiche wme-sdk-pieges). Si l'identifiant disparaît, rien ne
-              casse : la relecture échoue et le message `layerOffMsg` le dit. */
+           (Avant la 0.60.00, le clic sur `#layer-switcher-group_places` était le seul moyen :
+              `Map.setLayerVisibility` ne déclenche pas le chargement des lieux, mesuré sur WCT,
+              audit du 01/11/2026, constat 5.) Si tout échoue, rien ne casse : la relecture
+              échoue et le message `layerOffMsg` le dit. */
         const lieuxVisibles = async () => {
             try { return await obtenirSdk().Map.isLayerVisible({ layerName: 'venues' }); } catch (e) { return null; }
         };
+        /* 0.60.00 — le SDK d'abord : `LayerSwitcher.setWMELayerVisibility` (SDK 2.383, WME v2.385) coche le
+           groupe « Lieux » ET déclenche le chargement (mesuré le 16/12/2026 à Avignon : 0 lieu, puis 205 en
+           1,5 s). Le clic sur la case ne reste qu'en secours, si le SDK n'a pas cette fonction ou la refuse. */
         if ((await lieuxVisibles()) === false) {
-            const bascule = document.querySelector('#layer-switcher-group_places');
-            if (bascule) {
-                bascule.click();
-                await new Promise((r) => setTimeout(r, 1500));
-            }
-            if (!bascule || (await lieuxVisibles()) === false) {
+            let allume = false;
+            try {
+                const ls = obtenirSdk().LayerSwitcher;
+                await ls.setWMELayerVisibility({ layerName: 'places', isVisible: true });
+                // 0.60.01 (audit du 17/12/2026) : le groupe est allumé dès ici. Si `venues` est refusé ensuite,
+                // le clic de secours DÉCOCHAIT le groupe que le SDK venait de cocher ; la relecture tranche.
+                allume = true;
+                await ls.setWMELayerVisibility({ layerName: 'venues', isVisible: true });
+            } catch (e) { /* SDK plus ancien : clic en secours */ }
+            // Le clic BASCULE la case : on ne clique que sur une case décochée.
+            const caseLieux = allume ? null : document.querySelector('#layer-switcher-group_places');
+            const bascule = (caseLieux && !caseLieux.checked) ? caseLieux : null;
+            if (bascule) bascule.click();
+            if (allume || bascule) await new Promise((r) => setTimeout(r, 1500));
+            if (!(allume || bascule) || (await lieuxVisibles()) === false) {
                 ouvrirOverlay();
                 montrerGuide('guideOnglet', 'guideOngletSuite');
                 messagePassager(t('layerOffMsg'));
